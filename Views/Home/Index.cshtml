@@ -1,0 +1,75 @@
+﻿
+@model List<HeladeriaWeb.Models.Helado> //La conexion con el controlador (@model)
+
+<div class="card p-4 mb-5 shadow-sm">
+    <h4>🍦 Agregar Nuevo Helado</h4>
+    <form asp-action="Guardar" method="post" class="row g-3">
+        <div class="col-md-3">
+            <input name="Nombre" class="form-control" placeholder="Nombre (Ej: Vainilla)" required />
+        </div>
+        <div class="col-md-2">
+            <input name="Precio" type="number" step="0.01" class="form-control" placeholder="Precio" required />
+        </div>
+        <div class="col-md-4">
+            <input name="Descripcion" class="form-control" placeholder="Descripción breve" />
+        </div>
+        <div class="col-md-3">
+            <select name="Categoria" class="form-select">
+                <option value="Chocolate Lovers">Chocolate Lovers</option>
+                <option value="Exotic Fusion">Exotic Fusion</option>
+                <option value="Clásicos">Clásicos</option>
+            </select>
+        </div>
+        <div class="col-12 mt-3">
+            <button type="submit" class="btn btn-primary w-100">🚀 Guardar en la Nube</button>
+        </div>
+    </form>
+</div>
+
+<div class="text-center">
+    <h1 class="helado-titulo">Ice Cream Menu</h1>
+</div>
+
+<form asp-action="Calcular" method="post" class="mt-4">
+    <div class="row">
+        @foreach (var grupo in Model.GroupBy(h => h.Categoria))
+        {
+            <div class="col-md-6 mb-4">
+                <h4 class="categoria-header">@grupo.Key</h4>
+                @foreach (var helado in grupo)
+                {
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-2 shadow-sm rounded bg-white">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0">@helado.Nombre</h6>
+                            <small class="text-muted">@helado.Descripcion</small>
+                            <div class="precio-tag text-primary fw-bold">$@helado.Precio</div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <div style="width: 70px;">
+                                <input type="number" name="cantidades[@helado.Nombre]" value="0" min="0" class="form-control form-control-sm" />
+                            </div>
+
+                            <form asp-action="Eliminar" method="post" onsubmit="return confirm('¿Deseas eliminar este sabor de la base de datos?');" class="m-0">
+                                <input type="hidden" name="id" value="@helado.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm border-0">
+                                    <i class="bi bi-trash"></i> 🗑️
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    <div class="text-center mt-4">
+        <button type="submit" class="btn btn-lg btn-success px-5 shadow">Calculate Total</button>
+    </div>
+</form>
+
+@if (ViewBag.Total != null)
+{
+    <div class="alert alert-success mt-5 text-center shadow">
+        <h2 class="mb-0">Total a pagar: <span class="badge bg-dark">$@ViewBag.Total</span></h2>
+    </div>
+}
